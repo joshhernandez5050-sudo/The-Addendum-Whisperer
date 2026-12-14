@@ -648,6 +648,34 @@
       margin-bottom: 12px;
       color: var(--bg-dark);
     }
+    .guide-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: -6px;
+      margin-bottom: 14px;
+    }
+    .guide-section {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .guide-section h4 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--bg-dark);
+      margin-bottom: 8px;
+    }
+    .guide-section ul,
+    .guide-section ol {
+      padding-left: 18px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .form-group.full { grid-column: 1 / -1; }
@@ -731,6 +759,7 @@
       </div>
 
       <span class="backup-pill" id="backup-status">Backup: Export JSON recommended</span>
+      <button class="btn" onclick="openGuideModal()">📖 App Guide</button>
       <button class="btn" onclick="openAlertsModal()">🔔 Alerts (<span id="alert-count">5</span>)</button>
       <button class="btn" onclick="openTemplatesModal()">💬 Templates</button>
       <button class="btn desktop-only-ctrl" onclick="exportBackup()">⬇ Export JSON</button>
@@ -792,6 +821,38 @@
     </button>
   </nav>
 
+  <!-- App Guide Modal -->
+  <div class="modal-backdrop" id="modal-guide">
+    <div class="modal" style="max-width:640px;">
+      <h3>The Addendum Whisperer — App Guide</h3>
+      <p class="guide-subtitle">TREC Transaction Coordinator, Compliance Auditor &amp; Post-Closing CRM</p>
+
+      <div class="guide-section">
+        <h4>What It Does</h4>
+        <ul>
+          <li><strong>Portfolio &amp; Pipeline Overview:</strong> Tracks pending volume, pending GCI, estimated net payout (after split and TC fee), and closed YTD net, with quick access to split/TC settings and forecast views.</li>
+          <li><strong>Property Address Files &amp; Deal Snapshot:</strong> Organizes transactions by status, flag count, and option-period countdown, while displaying sales price, executed date, earnest/option due date, option expiration, and target closing.</li>
+          <li><strong>Side-by-Side Document Inspector &amp; AI Compliance Flags:</strong> Audits TREC contract sections (such as TREC 20-19 and optional addenda like TREC 11-9) and packet PDFs while flagging missing signatures, blank fields, or unchecked notices with one-click jump links and fix tracking.</li>
+          <li><strong>Workflow Views, Live SMS &amp; Backups:</strong> Switches across Contract Audit &amp; Docs, Timeline &amp; Master Checklist, Client Live Portal, and Post-Closing &amp; Sphere, provides quick SMS/email deadline actions, and supports JSON export/import backups.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h4>How to Use It</h4>
+        <ol>
+          <li><strong>Select or Create a Property File:</strong> Choose an active deal from <em>Property Address Files</em> on the left or click <strong>+ New Contract</strong> to add a new transaction.</li>
+          <li><strong>Review Key Dates &amp; Deadlines:</strong> Check the top milestone cards—especially earnest/option due dates, option expiration countdowns, and target closing—to stay ahead of critical windows.</li>
+          <li><strong>Inspect Clauses &amp; Resolve Flags:</strong> Open <em>AI Missing Signatures &amp; Blank Field Flags</em>, use the page jump links or document tabs to verify the contract text and packet files, and mark flags fixed as you resolve each item.</li>
+          <li><strong>Track Milestones, Send Reminders &amp; Back Up Data:</strong> Move through the checklist, portal, and post-closing tabs, use the live SMS/email tools for deadline alerts, and click <strong>Export JSON</strong> regularly to back up your data.</li>
+        </ol>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-dark" onclick="closeModal('modal-guide')">Got It</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Mobile Backup & Tools Modal -->
   <div class="modal-backdrop" id="modal-mobile-tools">
     <div class="modal">
@@ -801,6 +862,7 @@
       </p>
       <div style="display:flex; flex-direction:column; gap:9px;">
         <button class="btn btn-dark" onclick="closeModal('modal-mobile-tools'); openNewContractModal()">+ Add New Transaction File</button>
+        <button class="btn" onclick="closeModal('modal-mobile-tools'); openGuideModal()">📖 App Guide (What It Does &amp; How to Use)</button>
         <button class="btn" onclick="exportBackup()">⬇ Export Timestamped JSON Backup</button>
         <label class="btn" style="cursor:pointer; justify-content:center;">
           ⬆ Import JSON Backup File
@@ -1298,7 +1360,7 @@
       document.getElementById("stat-volume").textContent = currency(pendingVol);
       document.getElementById("stat-gci").textContent = currency(pendingGci);
       document.getElementById("stat-net").textContent = currency(estNet);
-      document.getElementById("stat-split-label").textContent = `(${state.settings.agentSplit}% split - $${tcFee} TC)`;
+      document.getElementById("stat-split-label").textContent = `(${state.settings.agentSplit}\% split -$${tcFee} TC)`;
       document.getElementById("stat-closed").textContent = currency(closedNet);
 
       const totalOpenFlags = state.deals.reduce(
@@ -1338,30 +1400,16 @@
         }
 
         const card = document.createElement("div");
-        card.className = `deal-card ${stageBorderClass}` + (isSelected ? " selected" : "");
-        card.onclick = () => {
-          state.selectedDealId = deal.id;
-          if (state.viewMode === "mobile") {
-            state.mobileTab = "deal";
-          }
-          saveState();
-          applyLayoutModes();
-          renderAll();
-        };
-
-        let countdownText = "";
-        if (!deal.stage.startsWith("Closed")) {
-          if (optionDaysLeft > 0) countdownText = `Option: ${optionDaysLeft}d left`;
+        card.className = `deal-card ${stageBorderClass}` + (isSelected ? " selected" : ""); card.onclick = () => { state.selectedDealId = deal.id; if (state.viewMode === "mobile") { state.mobileTab = "deal"; } saveState(); applyLayoutModes(); renderAll(); };  let countdownText = ""; if (!deal.stage.startsWith("Closed")) { if (optionDaysLeft > 0) countdownText = `Option: ${optionDaysLeft}d left`;
           else if (optionDaysLeft === 0) countdownText = `Option: Ends Today 5 PM`;
           else countdownText = `Option Ended`;
         }
 
         card.innerHTML = `
           <div class="deal-top">
-            <div class="deal-addr">${deal.address}</div>
-            ${openFlags > 0 ? `<span class="pill pill-red">${openFlags} Flag${openFlags > 1 ? "s" : ""}</span>` : `<span class="pill pill-green">Clear ✓</span>`}
+            <div class="deal-addr">${deal.address}</div>${openFlags > 0 ? `<span class="pill pill-red">${openFlags} Flag${openFlags > 1 ? "s" : ""}</span>` : `<span class="pill pill-green">Clear ✓</span>`}
           </div>
-          <div class="deal-sub">${deal.clients} • ${currency(deal.price)}</div>
+          <div class="deal-sub">${deal.clients} •${currency(deal.price)}</div>
           <div class="deal-footer">
             <span class="pill ${stageBadgeClass}">${deal.stage}</span>
             <span style="font-weight:700; color:${isSelected ? "#f6d365" : "#85610d"}">${countdownText}</span>
@@ -1434,7 +1482,7 @@
             <div class="kpi-box">
               <div class="kpi-label">Sales Price</div>
               <div class="kpi-val">${currency(deal.price)}</div>
-              <div class="kpi-sub">Est. GCI (${state.settings.commissionRate}%): ${currency(Math.round(deal.price * rate))}</div>
+              <div class="kpi-sub">Est. GCI (${state.settings.commissionRate}\%):${currency(Math.round(deal.price * rate))}</div>
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Executed Date</div>
@@ -1538,778 +1586,4 @@
           </div>
         `,
         pg8: `
-          <div class="clause-box ${isFlagFixed(deal, 'f4') ? 'flag-ok' : 'flag-warn'}">
-            <div class="clause-head">
-              <span>PARAGRAPH 21 — ELECTRONIC NOTICE DELIVERY CHANNEL</span>
-              <span class="pill ${isFlagFixed(deal, 'f4') ? 'pill-green' : 'pill-amber'}">${isFlagFixed(deal, 'f4') ? 'VERIFIED ✓' : 'VERIFY CHANNEL'}</span>
-            </div>
-            <div class="clause-body">
-              Co-Op / Listing Notice Email: <strong>${deal.coopEmail}</strong>. Ensure delivery receipt is logged before 5:00 PM Option Period deadline.
-            </div>
-          </div>
-          <div class="clause-box flag-ok">
-            <div class="clause-head"><span>PAGE 8 — EXECUTION &amp; BROKER INFORMATION</span><span class="pill pill-green">EXECUTED</span></div>
-            <div class="clause-body">Effective Date filled as <strong>${formatDate(parseLocalDate(deal.executedDate))}</strong>. All party initials verified.</div>
-          </div>
-        `
-      };
-
-      const flagsHtml = deal.flags.length === 0
-        ? `<div class="clause-box flag-ok"><div class="clause-body">No compliance flags on this transaction. Ready for closing!</div></div>`
-        : deal.flags.map(f => `
-          <div class="flag-item ${f.fixed ? 'resolved' : ''}">
-            <div class="flag-top">
-              <div class="flag-title">${f.fixed ? '✓ ' : '⚠ '}${f.title}</div>
-              <button class="btn btn-sm ${f.fixed ? '' : 'btn-green'}" onclick="toggleFlagFixed('${f.id}')">
-                ${f.fixed ? 'Reopen' : 'Mark Fixed'}
-              </button>
-            </div>
-            <div class="flag-desc">${f.desc}</div>
-            <div class="flag-jump" onclick="jumpToDocPage('${f.page}')">Tap to jump to ${f.pageLabel} →</div>
-          </div>
-        `).join("");
-
-      const docsHtml = deal.docs.map((doc, idx) => `
-        <div class="task-row">
-          <div>
-            <strong>${doc.name}</strong>
-            <div style="font-size:11.5px; color:var(--text-muted);">Uploaded ${doc.age}</div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span class="pill ${doc.status === 'Verified' ? 'pill-green' : 'pill-amber'}">${doc.status}</span>
-            ${doc.status !== 'Verified' ? `<button class="btn btn-sm" onclick="verifyDoc(${idx})">Verify</button>` : ''}
-          </div>
-        </div>
-      `).join("");
-
-      return `
-        <div class="inspector-grid">
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <div class="kpi-label">Side-by-Side Document Inspector</div>
-                <h2 style="font-family:Georgia,serif; font-size:17px; font-weight:700; color:var(--bg-dark);">TREC 20-19 (Effective July 1, 2026)</h2>
-              </div>
-              <button class="btn btn-sm ${deal.backupEnabled ? 'btn-gold' : ''}" onclick="toggleBackupAddendum()">
-                ${deal.backupEnabled ? 'TREC 11-9 Back-Up Active ✓' : '+ Enable TREC 11-9'}
-              </button>
-            </div>
-
-            <div class="doc-tabs">
-              <button class="doc-tab ${deal.activeDocTab === 'pg1' ? 'active' : ''}" onclick="jumpToDocPage('pg1')">Pg 1: Parties/Option</button>
-              <button class="doc-tab ${deal.activeDocTab === 'pg2' ? 'active' : ''}" onclick="jumpToDocPage('pg2')">Pg 2: Comp/Loan</button>
-              <button class="doc-tab ${deal.activeDocTab === 'pg4' ? 'active' : ''}" onclick="jumpToDocPage('pg4')">Pg 4: Survey/55-1</button>
-              <button class="doc-tab ${deal.activeDocTab === 'pg8' ? 'active' : ''}" onclick="jumpToDocPage('pg8')">Pg 8: ¶ 21/Signs</button>
-            </div>
-
-            ${docPanels[deal.activeDocTab] || docPanels.pg4}
-
-            <div style="margin-top:16px;">
-              <div class="kpi-label" style="margin-bottom:8px;">Contract Packet Documents</div>
-              <div style="border:1px solid var(--border); border-radius:10px; overflow:hidden;">
-                ${docsHtml}
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h2 style="font-family:Georgia,serif; font-size:16px; font-weight:700; color:var(--bg-dark);">AI Missing Signatures &amp; Blank Field Flags</h2>
-              <span class="pill ${openFlags.length > 0 ? 'pill-red' : 'pill-green'}">${openFlags.length} Open</span>
-            </div>
-            ${flagsHtml}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderTimelineTab(deal) {
-      const tasksHtml = deal.tasks.map((t, idx) => `
-        <div class="task-row ${t.done ? 'done' : ''}">
-          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${idx})" />
-            <span>${t.text}</span>
-          </label>
-          <span class="pill ${t.done ? 'pill-green' : 'pill-amber'}">${t.due}</span>
-        </div>
-      `).join("");
-
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <div>
-              <h2 style="font-family:Georgia,serif; font-size:17px; font-weight:700; color:var(--bg-dark);">Transaction Timeline &amp; Master Checklist</h2>
-              <div style="font-size:12.5px; color:var(--text-muted);">Check off milestones as you progress toward closing.</div>
-            </div>
-            <button class="btn btn-dark btn-sm" onclick="openMilestoneModal()">+ Add Milestone</button>
-          </div>
-          <div style="border:1px solid var(--border); border-radius:10px;">
-            ${tasksHtml}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderPortalTab(deal) {
-      const { optionEndDt, closingDt } = computeDeadlines(deal);
-      const completedTasks = deal.tasks.filter(t => t.done).length;
-      const pct = deal.tasks.length ? Math.round((completedTasks / deal.tasks.length) * 100) : 100;
-
-      const summaryText = `Transaction Update for ${deal.clients} — ${deal.address}
-• Status: ${deal.stage}
-• Option Period Ends: ${formatDate(optionEndDt)} at 5:00 PM
-• Target Closing: ${formatDate(closingDt)}
-• Title Company: ${deal.titleCompany}
-• Checklist Progress: ${completedTasks} / ${deal.tasks.length} milestones complete (${pct}%)`;
-
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <div>
-              <h2 style="font-family:Georgia,serif; font-size:17px; font-weight:700; color:var(--bg-dark);">Client Live Portal Preview — ${deal.clients}</h2>
-              <div style="font-size:12.5px; color:var(--text-muted);">Ready-to-share milestone summary for buyer/seller updates.</div>
-            </div>
-            <button class="btn btn-gold" onclick="copyPortalSummary()">📋 Copy Client Update</button>
-          </div>
-
-          <div class="kpi-box ok" style="margin-bottom:12px;">
-            <div class="kpi-label">Transaction Progress</div>
-            <div class="kpi-val">${pct}% Complete (${completedTasks} of ${deal.tasks.length} steps)</div>
-            <div class="kpi-sub">Title Contact: ${deal.titleCompany}</div>
-          </div>
-
-          <textarea id="portal-summary-text" rows="7" style="width:100%; padding:10px; border:1px solid var(--border-strong); border-radius:10px; font-family:inherit; font-size:13px;">${summaryText}</textarea>
-        </div>
-      `;
-    }
-
-    function renderPostClosingTab(deal) {
-      return `
-        <div class="card">
-          <h2 style="font-family:Georgia,serif; font-size:17px; font-weight:700; margin-bottom:12px; color:var(--bg-dark);">Post-Closing &amp; Sphere Nurture Plan</h2>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Closing Gift &amp; Delivery Status</label>
-              <input type="text" value="${deal.nurture.closingGift}" onchange="updateNurture('closingGift', this.value)" />
-            </div>
-            <div class="form-group">
-              <label>Homestead Exemption Reminder</label>
-              <input type="text" value="${deal.nurture.homesteadReminder}" onchange="updateNurture('homesteadReminder', this.value)" />
-            </div>
-            <div class="form-group">
-              <label>Home Anniversary Date</label>
-              <input type="text" value="${deal.nurture.anniversaryDate}" onchange="updateNurture('anniversaryDate', this.value)" />
-            </div>
-            <div class="form-group">
-              <label>Client Phone</label>
-              <input type="text" value="${deal.phone}" onchange="updateDealField('phone', this.value)" />
-            </div>
-            <div class="form-group full">
-              <label>Sphere &amp; Referral Notes</label>
-              <textarea rows="3" onchange="updateNurture('notes', this.value)">${deal.nurture.notes}</textarea>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function isFlagFixed(deal, flagId) {
-      const f = deal.flags.find(item => item.id === flagId);
-      return f ? !!f.fixed : false;
-    }
-
-    function toggleFlagFixed(flagId) {
-      const deal = getSelectedDeal();
-      const flag = deal.flags.find(f => f.id === flagId);
-      if (!flag) return;
-      flag.fixed = !flag.fixed;
-      saveState();
-      renderAll();
-      showToast(flag.fixed ? "Flag marked fixed & alert count updated" : "Flag reopened");
-    }
-
-    function jumpToDocPage(pg) {
-      const deal = getSelectedDeal();
-      deal.activeDocTab = pg;
-      saveState();
-      renderMainPane();
-    }
-
-    function switchSubTab(tab) {
-      const deal = getSelectedDeal();
-      deal.activeSubTab = tab;
-      saveState();
-      renderMainPane();
-    }
-
-    function updateSurveyDays(val) {
-      const deal = getSelectedDeal();
-      deal.surveyDays = val;
-      if (val) {
-        const f2 = deal.flags.find(f => f.id === "f2");
-        if (f2) f2.fixed = true;
-      }
-      saveState();
-      renderAll();
-      showToast("Survey delivery days saved");
-    }
-
-    function toggleWaterNotice(checked) {
-      const deal = getSelectedDeal();
-      deal.waterNoticeChecked = checked;
-      if (checked) {
-        const f3 = deal.flags.find(f => f.id === "f3");
-        if (f3) f3.fixed = true;
-      }
-      saveState();
-      renderAll();
-      showToast(checked ? "TREC 61-0 Water Notice checked" : "TREC 61-0 unchecked");
-    }
-
-    function toggleBackupAddendum() {
-      const deal = getSelectedDeal();
-      deal.backupEnabled = !deal.backupEnabled;
-      saveState();
-      renderMainPane();
-      showToast(deal.backupEnabled ? "TREC 11-9 Back-Up Addendum enabled" : "Back-Up Addendum disabled");
-    }
-
-    function verifyDoc(idx) {
-      const deal = getSelectedDeal();
-      deal.docs[idx].status = "Verified";
-      saveState();
-      renderMainPane();
-      showToast("Document marked Verified");
-    }
-
-    function toggleTask(idx) {
-      const deal = getSelectedDeal();
-      deal.tasks[idx].done = !deal.tasks[idx].done;
-      saveState();
-      renderMainPane();
-    }
-
-    function openMilestoneModal() {
-      document.getElementById("ms-text").value = "";
-      document.getElementById("ms-due").value = "Dec 22, 2026";
-      openModal("modal-milestone");
-    }
-
-    function saveNewMilestone() {
-      const text = document.getElementById("ms-text").value.trim();
-      if (!text) {
-        showToast("Please enter a milestone description");
-        return;
-      }
-      const due = document.getElementById("ms-due").value.trim() || "TBD";
-      const deal = getSelectedDeal();
-      deal.tasks.push({ id: "t-" + Date.now(), text, due, done: false });
-      saveState();
-      closeModal("modal-milestone");
-      renderMainPane();
-      showToast("Milestone added to checklist");
-    }
-
-    function updateNurture(key, val) {
-      const deal = getSelectedDeal();
-      deal.nurture[key] = val;
-      saveState();
-      showToast("Post-closing record saved");
-    }
-
-    function updateDealField(key, val) {
-      const deal = getSelectedDeal();
-      deal[key] = val;
-      saveState();
-      renderSidebar();
-      showToast("Client contact updated");
-    }
-
-    function toggleOptionPaid() {
-      const deal = getSelectedDeal();
-      deal.optionPaid = !deal.optionPaid;
-      saveState();
-      renderAll();
-      showToast(deal.optionPaid ? "Option fee marked Paid ✓" : "Option fee marked Unpaid");
-    }
-
-    function emailCoOp() {
-      const deal = getSelectedDeal();
-      const { optionEndDt } = computeDeadlines(deal);
-      const subject = encodeURIComponent(`Contract Update & Option Deadline — ${deal.address}`);
-      const body = encodeURIComponent(
-        `Hi,
-
-Please confirm receipt regarding ${deal.address} (${deal.clients}).
-Our Option Period runs through ${formatDate(optionEndDt)} at 5:00 PM.
-
-Thank you,
-The Addendum Whisperer TC`
-      );
-      window.location.href = `mailto:${deal.coopEmail}?subject=${subject}&body=${body}`;
-    }
-
-    function copySmsText() {
-      const text = document.getElementById("sms-message").innerText;
-      navigator.clipboard?.writeText(text);
-      showToast("SMS reminder copied to clipboard");
-    }
-
-    function copyPortalSummary() {
-      const text = document.getElementById("portal-summary-text").value;
-      navigator.clipboard?.writeText(text);
-      showToast("Client update copied to clipboard");
-    }
-
-    function snoozeSms() {
-      const deal = getSelectedDeal();
-      const dt = new Date(Date.now() + 30 * 60 * 1000);
-      deal.snoozedUntil = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      saveState();
-      renderSmsWidget();
-      showToast("SMS alert snoozed for 30 minutes");
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function openMobileToolsModal() {
-      openModal("modal-mobile-tools");
-    }
-
-    function openAmendModal() {
-      const deal = getSelectedDeal();
-      document.getElementById("edit-address").value = deal.address;
-      document.getElementById("edit-clients").value = deal.clients;
-      document.getElementById("edit-title").value = deal.titleCompany;
-      document.getElementById("edit-price").value = deal.price;
-      document.getElementById("edit-stage").value = deal.stage;
-      document.getElementById("edit-executed").value = deal.executedDate;
-      document.getElementById("edit-option-days").value = deal.optionDays;
-      document.getElementById("edit-closing").value = deal.closingDate;
-      document.getElementById("edit-coop-email").value = deal.coopEmail;
-      openModal("modal-amend");
-    }
-
-    function saveAmendedDeal() {
-      const deal = getSelectedDeal();
-      deal.address = document.getElementById("edit-address").value.trim() || deal.address;
-      deal.clients = document.getElementById("edit-clients").value.trim() || deal.clients;
-      deal.titleCompany = document.getElementById("edit-title").value.trim() || deal.titleCompany;
-      deal.price = Number(document.getElementById("edit-price").value) || deal.price;
-      deal.stage = document.getElementById("edit-stage").value;
-      deal.executedDate = document.getElementById("edit-executed").value || deal.executedDate;
-      deal.optionDays = Number(document.getElementById("edit-option-days").value);
-      deal.closingDate = document.getElementById("edit-closing").value || deal.closingDate;
-      deal.coopEmail = document.getElementById("edit-coop-email").value.trim() || deal.coopEmail;
-      deal.snoozedUntil = null;
-      saveState();
-      closeModal("modal-amend");
-      renderAll();
-      showToast("Contract terms & deadlines updated");
-    }
-
-    function openNewContractModal() {
-      const todayIso = new Date().toISOString().slice(0, 10);
-      const closeIso = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-      document.getElementById("new-address").value = "";
-      document.getElementById("new-clients").value = "";
-      document.getElementById("new-executed").value = todayIso;
-      document.getElementById("new-closing").value = closeIso;
-      openModal("modal-new");
-    }
-
-    function createNewDeal() {
-      const address = document.getElementById("new-address").value.trim();
-      const clients = document.getElementById("new-clients").value.trim();
-      if (!address || !clients) {
-        showToast("Please enter both property address and client name");
-        return;
-      }
-      const newDeal = {
-        id: "deal-" + Date.now(),
-        address,
-        clients,
-        phone: "(806) 555-0177",
-        coopEmail: "coop.agent@lubbockhomes.example.com",
-        repType: "BUYER REPRESENTATION",
-        financing: "Conventional Third-Party Financing",
-        titleCompany: document.getElementById("new-title").value.trim() || "West Texas Title & Escrow",
-        price: Number(document.getElementById("new-price").value) || 350000,
-        executedDate: document.getElementById("new-executed").value,
-        optionDays: Number(document.getElementById("new-option-days").value) || 7,
-        closingDate: document.getElementById("new-closing").value,
-        stage: "Active - Option Period",
-        optionPaid: false,
-        snoozedUntil: null,
-        backupEnabled: false,
-        surveyDays: "",
-        waterNoticeChecked: false,
-        activeDocTab: "pg4",
-        activeSubTab: "audit",
-        flags: [
-          {
-            id: "f2",
-            page: "pg4",
-            pageLabel: "Page 4",
-            title: "Paragraph 6.C(1) — Survey Delivery Days Blank",
-            desc: "Enter number of days for Seller to furnish existing survey + T-47.1 Affidavit.",
-            fixed: false
-          }
-        ],
-        tasks: [
-          { id: "nt1", text: "Deliver Earnest Money & Option Fee to Title", due: "Within 3 Days", done: false },
-          { id: "nt2", text: "Schedule General Home Inspection", due: "Option Period", done: false },
-          { id: "nt3", text: "Confirm Title Commitment & Lender Appraisal", due: "Mid-Contract", done: false }
-        ],
-        docs: [
-          { name: "TREC_20-19_Executed_Contract.pdf", age: "Just now", status: "Needs Review" }
-        ],
-        nurture: {
-          closingGift: "Custom Home Closing Gift",
-          homesteadReminder: "Jan 15 Filing Reminder",
-          anniversaryDate: "1 Year Post-Close",
-          notes: "New transaction file created."
-        }
-      };
-      state.deals.unshift(newDeal);
-      state.selectedDealId = newDeal.id;
-      if (state.viewMode === "mobile") {
-        state.mobileTab = "deal";
-      }
-      saveState();
-      closeModal("modal-new");
-      applyLayoutModes();
-      renderAll();
-      showToast("New transaction file added");
-    }
-
-    function duplicateSelectedDeal() {
-      const deal = getSelectedDeal();
-      const copy = JSON.parse(JSON.stringify(deal));
-      copy.id = "deal-" + Date.now();
-      copy.address = deal.address + " (Copy)";
-      copy.snoozedUntil = null;
-      state.deals.unshift(copy);
-      state.selectedDealId = copy.id;
-      saveState();
-      renderAll();
-      showToast("Transaction file duplicated");
-    }
-
-    function deleteSelectedDeal() {
-      if (state.deals.length <= 1) {
-        showToast("At least one property file must remain in the workspace");
-        return;
-      }
-      const deal = getSelectedDeal();
-      state.deals = state.deals.filter(d => d.id !== deal.id);
-      state.selectedDealId = state.deals[0].id;
-      saveState();
-      renderAll();
-      showToast("Property file deleted");
-    }
-
-    function openCommissionModal() {
-      document.getElementById("cfg-rate").value = state.settings.commissionRate;
-      document.getElementById("cfg-split").value = state.settings.agentSplit;
-      document.getElementById("cfg-tc-fee").value = state.settings.tcFee;
-      openModal("modal-commission");
-    }
-
-    function saveCommissionSettings() {
-      state.settings.commissionRate = Math.max(0, Number(document.getElementById("cfg-rate").value) || 3);
-      state.settings.agentSplit = Math.min(100, Math.max(0, Number(document.getElementById("cfg-split").value) || 85));
-      state.settings.tcFee = Math.max(0, Number(document.getElementById("cfg-tc-fee").value) || 0);
-      saveState();
-      closeModal("modal-commission");
-      renderAll();
-      showToast("Commission split & TC fee updated");
-    }
-
-    function openTemplatesModal() {
-      renderSelectedTemplate();
-      openModal("modal-templates");
-    }
-
-    function renderSelectedTemplate() {
-      const deal = getSelectedDeal();
-      const { optionEndDt, closingDt } = computeDeadlines(deal);
-      const key = document.getElementById("tpl-select").value;
-      const addrShort = deal.address.split(",")[0];
-
-      const templates = {
-        option: {
-          subject: `Option Period Deadline Reminder — ${deal.address}`,
-          body: `Hi,
-
-This is a quick reminder regarding ${deal.address} (${deal.clients}). Our Option Period expires on ${formatDate(optionEndDt)} at 5:00 PM local time.
-
-Please confirm receipt and let us know if you need anything ahead of the deadline.
-
-Best regards,
-The Addendum Whisperer TC`
-        },
-        repair: {
-          subject: `Repair Amendment & Disclosure Follow-Up — ${addrShort}`,
-          body: `Hi,
-
-Following up on ${deal.address} (${deal.clients}), please confirm delivery of the completed Seller's Disclosure Notice (TREC 55-1) and let us know once your seller has reviewed our attached Repair Amendment.
-
-Thank you,
-The Addendum Whisperer TC`
-        },
-        ctc: {
-          subject: `Clear-to-Close & Final Walkthrough — ${addrShort}`,
-          body: `Hi ${deal.clients},
-
-Great news on ${deal.address}! We are moving into final closing preparation ahead of our target closing date of ${formatDate(closingDt)} with ${deal.titleCompany}.
-
-Let's coordinate your final walkthrough time and remind you to verify all wire instructions directly by phone with the title closer before sending funds.
-
-Warm regards,
-The Addendum Whisperer TC`
-        },
-        homestead: {
-          subject: `Homestead Exemption Filing Reminder — ${addrShort}`,
-          body: `Hi ${deal.clients},
-
-Hope you are loving your home at ${deal.address}! As a quick post-closing reminder, be sure to file your Texas Residential Homestead Exemption (Form 50-114) with the county appraisal district (${deal.nurture.homesteadReminder})—filing is completely free.
-
-Please reach out anytime if you need contractor referrals or anything else!
-
-Best,
-The Addendum Whisperer TC`
-        }
-      };
-
-      const selected = templates[key] || templates.option;
-      document.getElementById("tpl-subject").value = selected.subject;
-      document.getElementById("tpl-body").value = selected.body;
-    }
-
-    function copyTemplateText() {
-      const body = document.getElementById("tpl-body").value;
-      navigator.clipboard?.writeText(body);
-      showToast("Template message copied to clipboard");
-    }
-
-    function emailTemplateText() {
-      const deal = getSelectedDeal();
-      const subject = encodeURIComponent(document.getElementById("tpl-subject").value);
-      const body = encodeURIComponent(document.getElementById("tpl-body").value);
-      window.location.href = `mailto:${deal.coopEmail}?subject=${subject}&body=${body}`;
-    }
-
-    function openAlertsModal() {
-      const bodyEl = document.getElementById("alerts-modal-body");
-      const allOpen = [];
-      state.deals.forEach(d => {
-        d.flags.filter(f => !f.fixed).forEach(f => {
-          allOpen.push({ dealId: d.id, address: d.address, flag: f });
-        });
-      });
-
-      if (allOpen.length === 0) {
-        bodyEl.innerHTML = `<div class="clause-box flag-ok"><div class="clause-body">All compliance flags across all property files are resolved!</div></div>`;
-      } else {
-        bodyEl.innerHTML = allOpen.map(item => `
-          <div class="flag-item">
-            <div class="flag-top">
-              <div>
-                <div style="font-size:11px; font-weight:700; color:var(--text-muted);">${item.address}</div>
-                <div class="flag-title">⚠ ${item.flag.title}</div>
-              </div>
-              <button class="btn btn-sm btn-dark" onclick="jumpToDealFlag('${item.dealId}', '${item.flag.page}')">Inspect</button>
-            </div>
-            <div class="flag-desc">${item.flag.desc}</div>
-          </div>
-        `).join("");
-      }
-      openModal("modal-alerts");
-    }
-
-    function jumpToDealFlag(dealId, page) {
-      state.selectedDealId = dealId;
-      const deal = getSelectedDeal();
-      deal.activeSubTab = "audit";
-      deal.activeDocTab = page;
-      if (state.viewMode === "mobile") {
-        state.mobileTab = "deal";
-      }
-      saveState();
-      closeModal("modal-alerts");
-      applyLayoutModes();
-      renderAll();
-    }
-
-    function openForecastModal() {
-      const rate = (Number(state.settings.commissionRate) || 3) / 100;
-      const split = (Number(state.settings.agentSplit) || 85) / 100;
-      const tcFee = Number(state.settings.tcFee) || 0;
-
-      const today = getReferenceToday();
-      const buckets = [
-        { label: "0 – 30 Days", deals: [] },
-        { label: "31 – 60 Days", deals: [] },
-        { label: "61 – 90 Days", deals: [] }
-      ];
-
-      state.deals.filter(d => !d.stage.startsWith("Closed")).forEach(d => {
-        const diff = Math.round((parseLocalDate(d.closingDate) - today) / 86400000);
-        if (diff <= 30) buckets[0].deals.push(d);
-        else if (diff <= 60) buckets[1].deals.push(d);
-        else buckets[2].deals.push(d);
-      });
-
-      document.getElementById("forecast-modal-body").innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Window</th>
-              <th>Deals</th>
-              <th>Volume</th>
-              <th>Est. GCI (${state.settings.commissionRate}%)</th>
-              <th>Est. Net Payout</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${buckets.map(b => {
-              const vol = b.deals.reduce((s, d) => s + Number(d.price || 0), 0);
-              const gci = Math.round(vol * rate);
-              const net = Math.max(0, Math.round(gci * split - b.deals.length * tcFee));
-              return `
-                <tr>
-                  <td><strong>${b.label}</strong></td>
-                  <td>${b.deals.length}</td>
-                  <td>${currency(vol)}</td>
-                  <td>${currency(gci)}</td>
-                  <td><strong>${currency(net)}</strong></td>
-                </tr>
-              `;
-            }).join("")}
-          </tbody>
-        </table>
-      `;
-      openModal("modal-forecast");
-    }
-
-    function exportBackup() {
-      const now = new Date();
-      const stamp = now.toISOString().slice(0, 19).replace("T", "_").replace(/:/g, "-");
-      state.lastExportedAt = now.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      saveState();
-      updateBackupIndicator();
-
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `addendum-whisperer-backup-${stamp}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Timestamped JSON backup exported");
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.deals) && parsed.deals.length > 0) {
-            state = {
-              deals: parsed.deals,
-              selectedDealId: parsed.selectedDealId || parsed.deals[0].id,
-              leftHand: !!parsed.leftHand,
-              viewMode: parsed.viewMode || state.viewMode,
-              mobileTab: parsed.mobileTab || "deal",
-              lastExportedAt: parsed.lastExportedAt || state.lastExportedAt,
-              settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {})
-            };
-            saveState();
-            applyLayoutModes();
-            renderAll();
-            showToast("Backup restored successfully");
-          } else {
-            showToast("Invalid backup file format");
-          }
-        } catch (err) {
-          showToast("Could not parse JSON file");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function resetDemoData() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = {
-        deals: JSON.parse(JSON.stringify(DEFAULT_DEALS)),
-        selectedDealId: "deal-1",
-        leftHand: false,
-        viewMode: window.innerWidth <= 680 ? "mobile" : "desktop",
-        mobileTab: "deal",
-        lastExportedAt: null,
-        settings: Object.assign({}, DEFAULT_SETTINGS)
-      };
-      saveState();
-      applyLayoutModes();
-      renderAll();
-      showToast("Demo data restored");
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode === "mobile" ? "mobile" : "desktop";
-      if (state.viewMode === "mobile" && !state.mobileTab) {
-        state.mobileTab = "deal";
-      }
-      saveState();
-      applyLayoutModes();
-      showToast(state.viewMode === "mobile" ? "Switched to Mobile Mode" : "Switched to Desktop Mode");
-    }
-
-    function switchMobileTab(tab) {
-      state.mobileTab = tab;
-      saveState();
-      applyLayoutModes();
-    }
-
-    function toggleLeftHand() {
-      state.leftHand = !state.leftHand;
-      saveState();
-      applyLayoutModes();
-    }
-
-    function applyLayoutModes() {
-      const isMobile = state.viewMode === "mobile";
-      document.body.classList.toggle("mobile-mode", isMobile);
-      document.body.classList.toggle("left-handed", !!state.leftHand && !isMobile);
-      document.body.setAttribute("data-mobile-tab", state.mobileTab || "deal");
-
-      document.getElementById("btn-mode-desktop").classList.toggle("active", !isMobile);
-      document.getElementById("btn-mode-mobile").classList.toggle("active", isMobile);
-      document.getElementById("btn-lefthand").classList.toggle("active-pill", !!state.leftHand);
-
-      document.getElementById("mob-tab-files").classList.toggle("active", state.mobileTab === "files");
-      document.getElementById("mob-tab-deal").classList.toggle("active", state.mobileTab === "deal");
-      document.getElementById("mob-tab-sms").classList.toggle("active", state.mobileTab === "sms");
-    }
-
-    function renderAll() {
-      updateFinancialHeader();
-      renderSidebar();
-      renderMainPane();
-    }
-
-    applyLayoutModes();
-    renderAll();
-  </script>
-</body>
-</html>
+          <div class="clause-box ${isFlagFixed(deal, '

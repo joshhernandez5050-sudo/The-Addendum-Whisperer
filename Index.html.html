@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Addendum Whisperer — Real Estate Transaction Coordinator & Post-Closing CRM</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-dark: #0f172a;
+      --bg-dark-soft: #1e293b;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: #fef3c7;
+      --accent-red: #e11d48;
+      --accent-red-soft: #ffe4e6;
+      --accent-green: #10b981;
+      --accent-green-soft: #d1fae5;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: #dbeafe;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    /* Top Financial Strip */
+    .finance-bar {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .finance-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+    .metric-item span.label { color: #94a3b8; margin-right: 4px; }
+    .metric-item strong { color: #ffffff; font-weight: 700; }
+    .metric-item strong.green { color: #34d399; }
+    .metric-item small { color: #94a3b8; font-size: 11px; }
+
+    /* Header Bar */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      color: var(--accent-amber);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .badge-engine {
+      font-size: 10px; font-weight: 700; letter-spacing: .04em;
+      background: var(--accent-amber-soft); color: #92400e;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .15s ease;
+    }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-dark { background: var(--bg-dark); color: #ffffff; border-color: var(--bg-dark); }
+    .btn-dark:hover { background: var(--bg-dark-soft); }
+    .btn-amber { background: var(--accent-amber); color: #0f172a; border-color: var(--accent-amber); }
+    .btn-amber:hover { filter: brightness(0.95); }
+    .btn-green { background: var(--accent-green); color: #ffffff; border-color: var(--accent-green); }
+    .btn-green:hover { filter: brightness(0.95); }
+    .btn-red { background: var(--accent-red); color: #ffffff; border-color: var(--accent-red); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn.active-pill { background: var(--bg-dark); color: #fff; border-color: var(--bg-dark); }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1520px;
+      margin: 18px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    body.left-handed .workspace {
+      grid-template-columns: 1fr 320px;
+    }
+    body.left-handed .sidebar { order: 2; }
+    body.left-handed .main-pane { order: 1; }
+
+    body.phone-mode .workspace {
+      max-width: 440px;
+      grid-template-columns: 1fr;
+    }
+    body.phone-mode .inspector-grid {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+      .inspector-grid { grid-template-columns: 1fr !important; }
+    }
+
+    /* Sidebar */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sidebar-header h2 { font-size: 15px; font-weight: 700; }
+    .search-box {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+    .deal-list { display: flex; flex-direction: column; gap: 10px; }
+    .deal-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all .15s ease;
+      background: #ffffff;
+    }
+    .deal-card:hover { border-color: #94a3b8; }
+    .deal-card.selected {
+      background: var(--bg-dark);
+      color: #ffffff;
+      border-color: var(--bg-dark);
+    }
+    .deal-card.selected .deal-sub { color: #cbd5e1; }
+    .deal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .deal-addr { font-weight: 700; font-size: 13.5px; }
+    .deal-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .deal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      font-size: 11px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      display: inline-block;
+    }
+    .pill-red { background: var(--accent-red); color: #ffffff; }
+    .pill-green { background: var(--accent-green-soft); color: #065f46; }
+    .pill-amber { background: var(--accent-amber-soft); color: #92400e; }
+    .pill-blue { background: var(--accent-blue-soft); color: #1e40af; }
+    .pill-dark { background: #334155; color: #f8fafc; }
+
+    /* SMS Countdown Widget */
+    .sms-widget {
+      margin-top: 14px;
+      background: var(--bg-dark);
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .sms-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .sms-bubble {
+      background: var(--bg-dark-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      border-left: 3px solid var(--accent-amber);
+    }
+    .sms-bubble strong { color: #fbbf24; }
+    .sms-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    /* Main Pane */
+    .main-pane { display: flex; flex-direction: column; gap: 16px; }
+    .deal-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .deal-hero h1 { font-size: 21px; font-weight: 800; margin-top: 6px; }
+    .deal-meta { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .kpi-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .kpi-box.warn { background: #fffbeb; border-color: #fde68a; }
+    .kpi-box.danger { background: #fff1f2; border-color: #fecdd3; }
+    .kpi-box.ok { background: #ecfdf5; border-color: #a7f3d0; }
+    .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-val { font-size: 15px; font-weight: 800; margin-top: 3px; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Sub-navigation tabs */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .subtab {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #0f172a;
+    }
+
+    /* Inspector Grid */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+    .doc-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .doc-tab {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .doc-tab.active {
+      background: var(--bg-dark);
+      color: #ffffff;
+      border-color: var(--bg-dark);
+    }
+
+    .clause-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .clause-box.flag-warn { border-color: #fcd34d; background: #fffbeb; }
+    .clause-box.flag-danger { border-color: #fda4af; background: #fff1f2; }
+    .clause-box.flag-ok { border-color: #6ee7b7; background: #ecfdf5; }
+    .clause-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .clause-body { font-size: 13px; }
+    .inline-input {
+      padding: 3px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      width: 68px;
+      background: #ffffff;
+    }
+
+    /* Flag Cards */
+    .flag-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      transition: opacity .2s ease;
+    }
+    .flag-item.resolved {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      opacity: 0.72;
+    }
+    .flag-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .flag-title { font-size: 13px; font-weight: 700; }
+    .flag-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .flag-jump {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* Checklist & Table */
+    .task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .task-row:last-child { border-bottom: none; }
+    .task-row.done span { text-decoration: line-through; color: var(--text-muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); background: #f8fafc; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--bg-dark);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all .2s ease;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Financial Strip -->
+  <div class="finance-bar">
+    <div class="finance-metrics">
+      <div class="metric-item"><span class="label">Pending Volume:</span><strong id="stat-volume">$900,000</strong></div>
+      <div class="metric-item"><span class="label">Pending GCI:</span><strong class="green" id="stat-gci">$27,000</strong></div>
+      <div class="metric-item"><span class="label">Est. Net Payout:</span><strong id="stat-net">$22,250</strong> <small>(85% split - $350 TC)</small></div>
+      <div class="metric-item"><span class="label">Closed YTD Net:</span><strong id="stat-closed">$7,606</strong></div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn btn-sm btn-dark" onclick="openForecastModal()">30/60/90-Day Forecast ▾</button>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">AW</div>
+      <div>
+        <div class="brand-title">The Addendum Whisperer <span class="badge-engine">JULY 2026 TREC ENGINE</span></div>
+        <div class="brand-sub">Contract Compliance Auditor • Option SMS Countdowns • Post-Closing CRM</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button class="btn" onclick="openAlertsModal()">🔔 Alert Center (<span id="alert-count">5</span>)</button>
+      <button class="btn" onclick="exportBackup()">⬇ Export JSON</button>
+      <label class="btn" style="cursor:pointer;">
+        ⬆ Import JSON
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </label>
+      <button class="btn" onclick="resetDemoData()">↺ Reset Demo</button>
+      <button class="btn" id="btn-lefthand" onclick="toggleLeftHand()">✋ Left-Hand</button>
+      <button class="btn" id="btn-phone" onclick="togglePhoneView()">📱 Phone View</button>
+    </div>
+  </header>
+
+  <!-- Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar: Property Files + Live SMS Countdown -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="sidebar-header">
+          <h2>Property Address Files</h2>
+          <button class="btn btn-dark btn-sm" onclick="openNewContractModal()">+ New Contract</button>
+        </div>
+        <input type="text" class="search-box" id="deal-search" placeholder="Filter by address, client, or status..." oninput="renderSidebar()" />
+        <div class="deal-list" id="deal-list"></div>
+      </div>
+
+      <!-- Live SMS Phone Countdown -->
+      <div class="sms-widget" id="sms-widget">
+        <div class="sms-header">
+          <span>📱 Live SMS Phone Countdown</span>
+          <span id="sms-phone">(806) 555-0199</span>
+        </div>
+        <div class="sms-bubble" id="sms-message"></div>
+        <div class="sms-actions">
+          <button class="btn btn-sm btn-green" id="btn-option-paid" onclick="toggleOptionPaid()">Option Paid ✓</button>
+          <button class="btn btn-sm" onclick="emailCoOp()">✉ Email Co-Op</button>
+          <button class="btn btn-sm" onclick="copySmsText()">📋 Copy SMS</button>
+          <button class="btn btn-sm btn-amber" onclick="snoozeSms()">⏰ Snooze 30m</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Pane -->
+    <main class="main-pane" id="main-pane"></main>
+  </div>
+
+  <!-- Amend Dates / Edit Contract Modal -->
+  <div class="modal-backdrop" id="modal-amend">
+    <div class="modal">
+      <h3>Amend Dates & Contract Terms</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Property Address</label>
+          <input type="text" id="edit-address" />
+        </div>
+        <div class="form-group">
+          <label>Client Name(s)</label>
+          <input type="text" id="edit-clients" />
+        </div>
+        <div class="form-group">
+          <label>Title Company & Closer</label>
+          <input type="text" id="edit-title" />
+        </div>
+        <div class="form-group">
+          <label>Sales Price ($)</label>
+          <input type="number" id="edit-price" />
+        </div>
+        <div class="form-group">
+          <label>Stage / Status</label>
+          <select id="edit-stage">
+            <option value="Active - Option Period">Active - Option Period</option>
+            <option value="Pending - Clear to Close Prep">Pending - Clear to Close Prep</option>
+            <option value="Closed - Post-Closing Nurture">Closed - Post-Closing Nurture</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Executed Date</label>
+          <input type="date" id="edit-executed" />
+        </div>
+        <div class="form-group">
+          <label>Option Period (Days)</label>
+          <input type="number" id="edit-option-days" min="0" max="60" />
+        </div>
+        <div class="form-group">
+          <label>Target Closing Date</label>
+          <input type="date" id="edit-closing" />
+        </div>
+        <div class="form-group">
+          <label>Co-Op Agent Email</label>
+          <input type="email" id="edit-coop-email" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('modal-amend')">Cancel</button>
+        <button class="btn btn-dark" onclick="saveAmendedDeal()">Save & Recalculate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Contract Modal -->
+  <div class="modal-backdrop" id="modal-new">
+    <div class="modal">
+      <h3>Add New Transaction File</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Property Address</label>
+          <input type="text" id="new-address" placeholder="e.g. 5210 98th St, Lubbock, TX 79424" />
+        </div>
+        <div class="form-group">
+          <label>Client Name(s)</label>
+          <input type="text" id="new-clients" placeholder="e.g. Jordan & Taylor Reed" />
+        </div>
+        <div class="form-group">
+          <label>Sales Price ($)</label>
+          <input type="number" id="new-price" value="345000" />
+        </div>
+        <div class="form-group">
+          <label>Executed Date</label>
+          <input type="date" id="new-executed" />
+        </div>
+        <div class="form-group">
+          <label>Option Period (Days)</label>
+          <input type="number" id="new-option-days" value="7" />
+        </div>
+        <div class="form-group">
+          <label>Target Closing Date</label>
+          <input type="date" id="new-closing" />
+        </div>
+        <div class="form-group">
+          <label>Title Company</label>
+          <input type="text" id="new-title" value="West Texas Title & Escrow — Sarah Jenkins" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('modal-new')">Cancel</button>
+        <button class="btn btn-amber" onclick="createNewDeal()">Create Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Center Modal -->
+  <div class="modal-backdrop" id="modal-alerts">
+    <div class="modal">
+      <h3>Alert Center — Unresolved Compliance & Deadline Items</h3>
+      <div id="alerts-modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-dark" onclick="closeModal('modal-alerts')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forecast Modal -->
+  <div class="modal-backdrop" id="modal-forecast">
+    <div class="modal">
+      <h3>30 / 60 / 90-Day Commission & Net Payout Forecast</h3>
+      <div id="forecast-modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-dark" onclick="closeModal('modal-forecast')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "addendum_whisperer_trec_crm_v2";
+
+    const DEFAULT_DEALS = [
+      {
+        id: "deal-1",
+        address: "4412 Meadowbrook Ln, Lubbock, TX 79424",
+        clients: "Marcus & Elena Vance",
+        phone: "(806) 555-0199",
+        coopEmail: "listing.agent@lubbockrealty.example.com",
+        repType: "BUYER REPRESENTATION",
+        financing: "Conventional Third-Party Financing",
+        titleCompany: "West Texas Title & Escrow — Sarah Jenkins",
+        price: 385000,
+        executedDate: "2026-12-05",
+        optionDays: 10,
+        closingDate: "2027-01-04",
+        stage: "Active - Option Period",
+        optionPaid: true,
+        snoozedUntil: null,
+        backupEnabled: false,
+        surveyDays: "",
+        waterNoticeChecked: false,
+        activeDocTab: "pg4",
+        activeSubTab: "audit",
+        flags: [
+          {
+            id: "f1",
+            page: "pg4",
+            pageLabel: "Page 4",
+            title: "Seller's Disclosure Notice (TREC 55-1) — Page 5 Signature",
+            desc: "Buyer acknowledgement signature blank & new 2026 private road / aboveground tank checkboxes unmarked.",
+            fixed: false
+          },
+          {
+            id: "f2",
+            page: "pg4",
+            pageLabel: "Page 4",
+            title: "Paragraph 6.C(1) — Survey Delivery Days Blank",
+            desc: "Checkbox 6.C(1) is checked, but the number of days for Seller to furnish existing survey + T-47.1 is blank.",
+            fixed: false
+          },
+          {
+            id: "f3",
+            page: "pg4",
+            pageLabel: "Page 4",
+            title: "TREC Form 61-0 Water Notice & ¶ 2B Generator Warranty",
+            desc: "Groundwater/Surface Water Rights Notice (TREC 61-0) unchecked in ¶ 22; Generac warranty transfer needed.",
+            fixed: false
+          },
+          {
+            id: "f4",
+            page: "pg8",
+            pageLabel: "Page 8",
+            title: "TREC 20-19 ¶ 21 Electronic Notice Delivery Channel",
+            desc: "Seller direct notice email left blank in ¶ 21 (only Seller Broker email listed). Verify ¶ 21 agent delivery before sending 4:55 PM Option Termination.",
+            fixed: false
+          }
+        ],
+        tasks: [
+          { id: "t1", text: "Deliver Earnest Money & Option Fee to West Texas Title", due: "Dec 8, 2026", done: true },
+          { id: "t2", text: "Complete General Home & Roof Inspection", due: "Dec 12, 2026", done: true },
+          { id: "t3", text: "Submit Repair Amendment or Termination prior to 5:00 PM Option End", due: "Dec 15, 2026", done: false },
+          { id: "t4", text: "Confirm Lender Appraisal Ordered & Title Commitment Received", due: "Dec 21, 2026", done: false },
+          { id: "t5", text: "Schedule Final Walkthrough & Wire Verification", due: "Jan 3, 2027", done: false }
+        ],
+        docs: [
+          { name: "TREC_20-19_Executed_Contract.pdf", age: "9 days ago", status: "Needs Review" },
+          { name: "Third_Party_Financing_Addendum.pdf", age: "9 days ago", status: "Verified" },
+          { name: "Sellers_Disclosure_TREC_55-1.pdf", age: "8 days ago", status: "Missing Signature" },
+          { name: "Earnest_Option_Escrow_Receipt.pdf", age: "6 days ago", status: "Verified" }
+        ],
+        nurture: {
+          closingGift: "Custom Engraved Lubbock Cutting Board + Home Binder",
+          homesteadReminder: "Jan 15, 2027 (Lubbock Central Appraisal District)",
+          anniversaryDate: "Jan 4, 2028",
+          notes: "Clients relocating from Wolfforth; interested in backyard patio upgrade referrals."
+        }
+      },
+      {
+        id: "deal-2",
+        address: "809 Oakridge Dr, Lubbock, TX 79416",
+        clients: "Dr. Gregory & Nadia Patel",
+        phone: "(806) 555-0142",
+        coopEmail: "co-op.patel@westtxhomes.example.com",
+        repType: "BUYER REPRESENTATION",
+        financing: "Jumbo Conventional Financing",
+        titleCompany: "South Plains Title — Derek Morales",
+        price: 515000,
+        executedDate: "2026-11-22",
+        optionDays: 10,
+        closingDate: "2026-12-23",
+        stage: "Pending - Clear to Close Prep",
+        optionPaid: true,
+        snoozedUntil: null,
+        backupEnabled: false,
+        surveyDays: "5",
+        waterNoticeChecked: true,
+        activeDocTab: "pg2",
+        activeSubTab: "audit",
+        flags: [
+          {
+            id: "f2-1",
+            page: "pg2",
+            pageLabel: "Page 2",
+            title: "HOA Addendum (TREC 36-10) — Resale Certificate Delivery Receipt",
+            desc: "Confirm buyer signed receipt of Oakridge Estates HOA subdivision information prior to closing.",
+            fixed: false
+          }
+        ],
+        tasks: [
+          { id: "t2-1", text: "Option Period Expired — Repair Amendment Executed", due: "Dec 2, 2026", done: true },
+          { id: "t2-2", text: "Clear to Close (CTC) Issued by Lender", due: "Dec 16, 2026", done: false },
+          { id: "t2-3", text: "Review Closing Disclosure (CD) 3-Day Window", due: "Dec 19, 2026", done: false }
+        ],
+        docs: [
+          { name: "TREC_20-19_Executed_Contract.pdf", age: "22 days ago", status: "Verified" },
+          { name: "HOA_Addendum_TREC_36-10.pdf", age: "18 days ago", status: "Needs Review" },
+          { name: "Appraisal_Report_520k.pdf", age: "7 days ago", status: "Verified" }
+        ],
+        nurture: {
+          closingGift: "Local Wine Crate & Smart Thermostat Setup",
+          homesteadReminder: "Jan 15, 2027 (LCAD Homestead Filing)",
+          anniversaryDate: "Dec 23, 2027",
+          notes: "Hospital transfer; ask for Zillow/Google review 7 days post-funding."
+        }
+      },
+      {
+        id: "deal-3",
+        address: "1120 Sunset Blvd, Lubbock, TX 79413",
+        clients: "Tanner & Brianna Brooks",
+        phone: "(806) 555-0188",
+        coopEmail: "brooks.listing@hubcityrealty.example.com",
+        repType: "BUYER REPRESENTATION",
+        financing: "VA Guaranteed Loan",
+        titleCompany: "West Texas Title & Escrow — Sarah Jenkins",
+        price: 312000,
+        executedDate: "2026-10-15",
+        optionDays: 7,
+        closingDate: "2026-11-18",
+        stage: "Closed - Post-Closing Nurture",
+        optionPaid: true,
+        snoozedUntil: null,
+        backupEnabled: false,
+        surveyDays: "3",
+        waterNoticeChecked: true,
+        activeDocTab: "pg1",
+        activeSubTab: "post",
+        flags: [],
+        tasks: [
+          { id: "t3-1", text: "Funded & Recorded — Keys Released", due: "Nov 18, 2026", done: true },
+          { id: "t3-2", text: "Send Closing Statement & Warranty Packet", due: "Nov 20, 2026", done: true },
+          { id: "t3-3", text: "30-Day Post-Close Check-In & Homestead Exemption Guide", due: "Dec 18, 2026", done: false }
+        ],
+        docs: [
+          { name: "Final_ALTA_Settlement_Statement.pdf", age: "26 days ago", status: "Verified" },
+          { name: "Recorded_Warranty_Deed.pdf", age: "25 days ago", status: "Verified" }
+        ],
+        nurture: {
+          closingGift: "Delivered at Closing Table (YETI Cooler Bundle)",
+          homesteadReminder: "Send LCAD Homestead Form 50-114 on Jan 2, 2027",
+          anniversaryDate: "Nov 18, 2027",
+          notes: "First-time VA buyers; referred their coworker for Spring 2027."
+        }
+      }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.deals) && parsed.deals.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        deals: JSON.parse(JSON.stringify(DEFAULT_DEALS)),
+        selectedDealId: "deal-1",
+        leftHand: false,
+        phoneView: false
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function parseLocalDate(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(isoStr, days) {
+      const dt = parseLocalDate(isoStr);
+      dt.setDate(dt.getDate() + Number(days || 0));
+      return dt;
+    }
+
+    function formatDate(dt) {
+      return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function getReferenceToday() {
+      // Uses browser current date for live countdown accuracy
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function computeDeadlines(deal) {
+      const execDt = parseLocalDate(deal.executedDate);
+      const earnestDt = addDays(deal.executedDate, 3);
+      const optionEndDt = addDays(deal.executedDate, deal.optionDays);
+      const closingDt = parseLocalDate(deal.closingDate);
+      const today = getReferenceToday();
+      const optionDaysLeft = Math.round((optionEndDt - today) / (1000 * 60 * 60 * 24));
+      const closingDaysLeft = Math.round((closingDt - today) / (1000 * 60 * 60 * 24));
+      return { execDt, earnestDt, optionEndDt, closingDt, optionDaysLeft, closingDaysLeft };
+    }
+
+    function currency(n) {
+      return "$" + Number(n || 0).toLocaleString("en-US");
+    }
+
+    function getSelectedDeal() {
+      return state.deals.find(d => d.id === state.selectedDealId) || state.deals[0];
+    }
+
+    function updateFinancialHeader() {
+      const pendingDeals = state.deals.filter(d => !d.stage.startsWith("Closed"));
+      const closedDeals = state.deals.filter(d => d.stage.startsWith("Closed"));
+
+      const pendingVol = pendingDeals.reduce((sum, d) => sum + Number(d.price || 0), 0);
+      const pendingGci = Math.round(pendingVol * 0.03);
+      const estNet = Math.max(0, Math.round(pendingGci * 0.85 - pendingDeals.length * 350));
+
+      const closedVol = closedDeals.reduce((sum, d) => sum + Number(d.price || 0), 0);
+      const closedNet = Math.max(0, Math.round(closedVol * 0.03 * 0.85 - closedDeals.length * 350));
+
+      document.getElementById("stat-volume").textContent = currency(pendingVol);
+      document.getElementById("stat-gci").textContent = currency(pendingGci);
+      document.getElementById("stat-net").textContent = currency(estNet);
+      document.getElementById("stat-closed").textContent = currency(closedNet);
+
+      const totalOpenFlags = state.deals.reduce(
+        (sum, d) => sum + d.flags.filter(f => !f.fixed).length,
+        0
+      );
+      document.getElementById("alert-count").textContent = totalOpenFlags;
+    }
+
+    function renderSidebar() {
+      const query = (document.getElementById("deal-search").value || "").toLowerCase();
+      const listEl = document.getElementById("deal-list");
+      listEl.innerHTML = "";
+
+      const filtered = state.deals.filter(d =>
+        d.address.toLowerCase().includes(query) ||
+        d.clients.toLowerCase().includes(query) ||
+        d.stage.toLowerCase().includes(query)
+      );
+
+      filtered.forEach(deal => {
+        const openFlags = deal.flags.filter(f => !f.fixed).length;
+        const { optionDaysLeft } = computeDeadlines(deal);
+        const isSelected = deal.id === state.selectedDealId;
+
+        const card = document.createElement("div");
+        card.className = "deal-card" + (isSelected ? " selected" : "");
+        card.onclick = () => {
+          state.selectedDealId = deal.id;
+          saveState();
+          renderAll();
+        };
+
+        let stageBadgeClass = "pill-amber";
+        if (deal.stage.startsWith("Pending")) stageBadgeClass = "pill-blue";
+        if (deal.stage.startsWith("Closed")) stageBadgeClass = "pill-green";
+
+        let countdownText = "";
+        if (!deal.stage.startsWith("Closed")) {
+          if (optionDaysLeft > 0) countdownText = `Option: ${optionDaysLeft}d left`;
+          else if (optionDaysLeft === 0) countdownText = `Option: Ends Today 5 PM`;
+          else countdownText = `Option Ended`;
+        }
+
+        card.innerHTML = `
+          <div class="deal-top">
+            <div class="deal-addr">${deal.address}</div>
+            ${openFlags > 0 ? `<span class="pill pill-red">${openFlags} Flag${openFlags > 1 ? "s" : ""}</span>` : `<span class="pill pill-green">Clear ✓</span>`}
+          </div>
+          <div class="deal-sub">${deal.clients} • ${currency(deal.price)}</div>
+          <div class="deal-footer">
+            <span class="pill ${stageBadgeClass}">${deal.stage}</span>
+            <span style="font-weight:700; color:${isSelected ? "#fbbf24" : "#b45309"}">${countdownText}</span>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      renderSmsWidget();
+    }
+
+    function renderSmsWidget() {
+      const deal = getSelectedDeal();
+      const { optionEndDt, optionDaysLeft } = computeDeadlines(deal);
+      document.getElementById("sms-phone").textContent = deal.phone;
+
+      const msgEl = document.getElementById("sms-message");
+      if (deal.snoozedUntil) {
+        msgEl.innerHTML = `<strong>SMS Reminder Snoozed</strong> until ${deal.snoozedUntil} for <strong>${deal.address.split(",")[0]}</strong>.`;
+      } else if (deal.stage.startsWith("Closed")) {
+        msgEl.innerHTML = `<strong>Post-Closing Nurture Active</strong> on <strong>${deal.address.split(",")[0]}</strong>. Next touchpoint: ${deal.nurture.homesteadReminder}.`;
+      } else if (optionDaysLeft === 1) {
+        msgEl.innerHTML = `<strong>Option Expires Tomorrow (5:00 PM)</strong> on <strong>${deal.address.split(",")[0]}</strong> (${formatDate(optionEndDt)}). 2-hour final SMS scheduled tomorrow at <strong>3:00 PM</strong>.`;
+      } else if (optionDaysLeft === 0) {
+        msgEl.innerHTML = `<strong>URGENT: Option Expires TODAY at 5:00 PM</strong> on <strong>${deal.address.split(",")[0]}</strong>! Verify ¶ 21 notice delivery before 4:55 PM.`;
+      } else if (optionDaysLeft > 1) {
+        msgEl.innerHTML = `<strong>Option Period Active (${optionDaysLeft} days remaining)</strong> on <strong>${deal.address.split(",")[0]}</strong> — expires <strong>${formatDate(optionEndDt)} at 5:00 PM</strong>.`;
+      } else {
+        msgEl.innerHTML = `<strong>Option Period Complete</strong> on <strong>${deal.address.split(",")[0]}</strong>. Target Closing: <strong>${formatDate(parseLocalDate(deal.closingDate))}</strong>.`;
+      }
+
+      const paidBtn = document.getElementById("btn-option-paid");
+      paidBtn.textContent = deal.optionPaid ? "Option Paid ✓" : "Mark Option Paid";
+      paidBtn.className = "btn btn-sm " + (deal.optionPaid ? "btn-green" : "btn-red");
+    }
+
+    function renderMainPane() {
+      const deal = getSelectedDeal();
+      const { execDt, earnestDt, optionEndDt, closingDt, optionDaysLeft, closingDaysLeft } = computeDeadlines(deal);
+      const mainEl = document.getElementById("main-pane");
+
+      let optionBoxClass = "kpi-box";
+      if (!deal.stage.startsWith("Closed")) {
+        if (optionDaysLeft <= 1 && optionDaysLeft >= 0) optionBoxClass = "kpi-box danger";
+        else if (optionDaysLeft > 1) optionBoxClass = "kpi-box warn";
+        else optionBoxClass = "kpi-box ok";
+      }
+
+      mainEl.innerHTML = `
+        <section class="card deal-hero">
+          <div class="deal-hero-top">
+            <div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span class="pill pill-dark">${deal.repType}</span>
+                <span style="font-size:12px; color:var(--text-muted); font-weight:600;">${deal.financing}</span>
+              </div>
+              <h1>${deal.address}</h1>
+              <div class="deal-meta">Client: <strong>${deal.clients}</strong> • Title: <strong>${deal.titleCompany}</strong></div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-dark" onclick="openAmendModal()">🕒 Amend Dates</button>
+              <button class="btn" onclick="switchSubTab('portal')">🔗 Client Portal</button>
+              <button class="btn" onclick="switchSubTab('timeline')">📅 Timeline & Tasks</button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-label">Sales Price</div>
+              <div class="kpi-val">${currency(deal.price)}</div>
+              <div class="kpi-sub">Est. GCI: ${currency(Math.round(deal.price * 0.03))}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Executed Date</div>
+              <div class="kpi-val">${formatDate(execDt)}</div>
+              <div class="kpi-sub">Effective Date</div>
+            </div>
+            <div class="kpi-box warn">
+              <div class="kpi-label">Earnest / Opt Due</div>
+              <div class="kpi-val">${formatDate(earnestDt)}</div>
+              <div class="kpi-sub">${deal.optionPaid ? "Receipt Verified ✓" : "Pending Escrow"}</div>
+            </div>
+            <div class="${optionBoxClass}">
+              <div class="kpi-label">Option Ends (${deal.optionDays}d)</div>
+              <div class="kpi-val">${formatDate(optionEndDt)}</div>
+              <div class="kpi-sub">${optionDaysLeft >= 0 ? optionDaysLeft + " day(s) left • 5:00 PM" : "Option window closed"}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Target Closing</div>
+              <div class="kpi-val">${formatDate(closingDt)}</div>
+              <div class="kpi-sub">${closingDaysLeft >= 0 ? closingDaysLeft + " days to close" : "Closed"}</div>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab ${deal.activeSubTab === 'audit' ? 'active' : ''}" onclick="switchSubTab('audit')">🛡 Contract Audit & Docs</button>
+            <button class="subtab ${deal.activeSubTab === 'timeline' ? 'active' : ''}" onclick="switchSubTab('timeline')">📅 Timeline & Master Checklist</button>
+            <button class="subtab ${deal.activeSubTab === 'portal' ? 'active' : ''}" onclick="switchSubTab('portal')">🌐 Client Live Portal</button>
+            <button class="subtab ${deal.activeSubTab === 'post' ? 'active' : ''}" onclick="switchSubTab('post')">💜 Post-Closing & Sphere</button>
+          </div>
+        </section>
+
+        <div id="subtab-content"></div>
+      `;
+
+      const subEl = document.getElementById("subtab-content");
+      if (deal.activeSubTab === "audit") subEl.innerHTML = renderAuditTab(deal);
+      if (deal.activeSubTab === "timeline") subEl.innerHTML = renderTimelineTab(deal);
+      if (deal.activeSubTab === "portal") subEl.innerHTML = renderPortalTab(deal);
+      if (deal.activeSubTab === "post") subEl.innerHTML = renderPostClosingTab(deal);
+    }
+
+    function renderAuditTab(deal) {
+      const openFlags = deal.flags.filter(f => !f.fixed);
+
+      const docPanels = {
+        pg1: `
+          <div class="clause-box flag-ok">
+            <div class="clause-head"><span>PARAGRAPH 1 & 2 — PARTIES & PROPERTY</span><span class="pill pill-green">VERIFIED</span></div>
+            <div class="clause-body">Buyer: <strong>${deal.clients}</strong> • Property: <strong>${deal.address}</strong>. Legal description & exclusions reviewed.</div>
+          </div>
+          <div class="clause-box ${deal.optionPaid ? 'flag-ok' : 'flag-warn'}">
+            <div class="clause-head"><span>PARAGRAPH 5 — EARNEST MONEY & TERMINATION OPTION</span><span class="pill ${deal.optionPaid ? 'pill-green' : 'pill-amber'}">${deal.optionPaid ? 'RECEIPTED' : 'ACTION NEEDED'}</span></div>
+            <div class="clause-body">Option Period: <strong>${deal.optionDays} days</strong> after Effective Date (expires 5:00 PM local time). Escrow Holder: <strong>${deal.titleCompany}</strong>.</div>
+          </div>
+        `,
+        pg2: `
+          <div class="clause-box flag-ok">
+            <div class="clause-head"><span>PARAGRAPH 3 & 4 — SALES PRICE & FINANCING</span><span class="pill pill-green">VERIFIED</span></div>
+            <div class="clause-body">Total Sales Price: <strong>${currency(deal.price)}</strong> under <strong>${deal.financing}</strong>. Third-Party Financing Addendum attached.</div>
+          </div>
+          <div class="clause-box flag-warn">
+            <div class="clause-head"><span>PARAGRAPH 6.E(2) — HOA / SUBDIVISION DISCLOSURE</span><span class="pill pill-amber">CHECK RECEIPT</span></div>
+            <div class="clause-body">Verify TREC Form 36-10 HOA Addendum delivery and buyer acknowledgment if property is subject to mandatory owners' association.</div>
+          </div>
+        `,
+        pg4: `
+          <div class="clause-box ${deal.surveyDays ? 'flag-ok' : 'flag-warn'}">
+            <div class="clause-head">
+              <span>PARAGRAPH 6.C(1) — EXISTING SURVEY & T-47.1 AFFIDAVIT</span>
+              <span class="pill ${deal.surveyDays ? 'pill-green' : 'pill-amber'}">${deal.surveyDays ? 'FILLED (' + deal.surveyDays + ' DAYS)' : 'BLANK FIELD'}</span>
+            </div>
+            <div class="clause-body">
+              [X] 6.C(1) Within
+              <input type="number" class="inline-input" min="1" max="30" placeholder="Days" value="${deal.surveyDays}" onchange="updateSurveyDays(this.value)" />
+              days after the Effective Date, Seller shall furnish existing survey and T-47.1 Affidavit.
+            </div>
+          </div>
+
+          <div class="clause-box ${isFlagFixed(deal, 'f1') ? 'flag-ok' : 'flag-danger'}">
+            <div class="clause-head">
+              <span>PARAGRAPH 7.B & TREC 55-1 SELLER'S DISCLOSURE</span>
+              <span class="pill ${isFlagFixed(deal, 'f1') ? 'pill-green' : 'pill-red'}">${isFlagFixed(deal, 'f1') ? 'SIGNED ✓' : 'MISSING SIGNATURE'}</span>
+            </div>
+            <div class="clause-body">
+              TREC Form 55-1 (Private road maintenance, conservation easements, aboveground storage tanks, prior insurance claims):
+              <strong>${isFlagFixed(deal, 'f1') ? '[Buyer Signature Verified on Pg 5]' : '[Buyer Signature Blank on Pg 5]'}</strong>
+            </div>
+          </div>
+
+          <div class="clause-box ${deal.waterNoticeChecked ? 'flag-ok' : 'flag-warn'}">
+            <div class="clause-head">
+              <span>PARAGRAPH 22 ADDENDA — TREC FORM 61-0 WATER RIGHTS NOTICE</span>
+              <span class="pill ${deal.waterNoticeChecked ? 'pill-green' : 'pill-amber'}">${deal.waterNoticeChecked ? 'CHECKED' : 'UNCHECKED'}</span>
+            </div>
+            <div class="clause-body">
+              <label style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" ${deal.waterNoticeChecked ? 'checked' : ''} onchange="toggleWaterNotice(this.checked)" />
+                Notice Regarding Groundwater and Surface Water Rights (TREC 61-0)
+              </label>
+            </div>
+          </div>
+        `,
+        pg8: `
+          <div class="clause-box ${isFlagFixed(deal, 'f4') ? 'flag-ok' : 'flag-warn'}">
+            <div class="clause-head">
+              <span>PARAGRAPH 21 — ELECTRONIC NOTICE DELIVERY CHANNEL</span>
+              <span class="pill ${isFlagFixed(deal, 'f4') ? 'pill-green' : 'pill-amber'}">${isFlagFixed(deal, 'f4') ? 'VERIFIED ✓' : 'VERIFY CHANNEL'}</span>
+            </div>
+            <div class="clause-body">
+              Co-Op / Listing Notice Email: <strong>${deal.coopEmail}</strong>. Ensure delivery receipt is logged before 5:00 PM Option Period deadline.
+            </div>
+          </div>
+          <div class="clause-box flag-ok">
+            <div class="clause-head"><span>PAGE 8 — EXECUTION & BROKER INFORMATION</span><span class="pill pill-green">EXECUTED</span></div>
+            <div class="clause-body">Effective Date filled as <strong>${formatDate(parseLocalDate(deal.executedDate))}</strong>. All party initials verified.</div>
+          </div>
+        `
+      };
+
+      const flagsHtml = deal.flags.length === 0
+        ? `<div class="clause-box flag-ok"><div class="clause-body">No compliance flags on this transaction. Ready for closing!</div></div>`
+        : deal.flags.map(f => `
+          <div class="flag-item ${f.fixed ? 'resolved' : ''}">
+            <div class="flag-top">
+              <div class="flag-title">${f.fixed ? '✓ ' : '⚠ '}${f.title}</div>
+              <button class="btn btn-sm ${f.fixed ? '' : 'btn-green'}" onclick="toggleFlagFixed('${f.id}')">
+                ${f.fixed ? 'Reopen' : 'Mark Fixed'}
+              </button>
+            </div>
+            <div class="flag-desc">${f.desc}</div>
+            <div class="flag-jump" onclick="jumpToDocPage('${f.page}')">Tap to jump to ${f.pageLabel} →</div>
+          </div>
+        `).join("");
+
+      const docsHtml = deal.docs.map((doc, idx) => `
+        <div class="task-row">
+          <div>
+            <strong>${doc.name}</strong>
+            <div style="font-size:11.5px; color:var(--text-muted);">Uploaded ${doc.age}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="pill ${doc.status === 'Verified' ? 'pill-green' : 'pill-amber'}">${doc.status}</span>
+            ${doc.status !== 'Verified' ? `<button class="btn btn-sm" onclick="verifyDoc(${idx})">Verify</button>` : ''}
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div class="inspector-grid">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <div class="kpi-label">Side-by-Side Document Inspector</div>
+                <h2 style="font-size:16px; font-weight:800;">TREC 20-19 (Effective July 1, 2026)</h2>
+              </div>
+              <button class="btn btn-sm ${deal.backupEnabled ? 'btn-amber' : ''}" onclick="toggleBackupAddendum()">
+                ${deal.backupEnabled ? 'TREC 11-9 Back-Up Active ✓' : '+ Enable TREC 11-9'}
+              </button>
+            </div>
+
+            <div class="doc-tabs">
+              <button class="doc-tab ${deal.activeDocTab === 'pg1' ? 'active' : ''}" onclick="jumpToDocPage('pg1')">Pg 1: Parties/Option</button>
+              <button class="doc-tab ${deal.activeDocTab === 'pg2' ? 'active' : ''}" onclick="jumpToDocPage('pg2')">Pg 2: Comp/Loan</button>
+              <button class="doc-tab ${deal.activeDocTab === 'pg4' ? 'active' : ''}" onclick="jumpToDocPage('pg4')">Pg 4: Survey/55-1</button>
+              <button class="doc-tab ${deal.activeDocTab === 'pg8' ? 'active' : ''}" onclick="jumpToDocPage('pg8')">Pg 8: ¶ 21/Signs</button>
+            </div>
+
+            ${docPanels[deal.activeDocTab] || docPanels.pg4}
+
+            <div style="margin-top:16px;">
+              <div class="kpi-label" style="margin-bottom:8px;">Contract Packet Documents</div>
+              <div style="border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+                ${docsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h2 style="font-size:15px; font-weight:800;">AI Missing Signatures & Blank Field Flags</h2>
+              <span class="pill ${openFlags.length > 0 ? 'pill-red' : 'pill-green'}">${openFlags.length} Open</span>
+            </div>
+            ${flagsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTimelineTab(deal) {
+      const tasksHtml = deal.tasks.map((t, idx) => `
+        <div class="task-row ${t.done ? 'done' : ''}">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${idx})" />
+            <span>${t.text}</span>
+          </label>
+          <span class="pill ${t.done ? 'pill-green' : 'pill-amber'}">${t.due}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:16px; font-weight:800;">Transaction Timeline & Master Checklist</h2>
+              <div style="font-size:12.5px; color:var(--text-muted);">Check off milestones as you progress toward closing.</div>
+            </div>
+            <button class="btn btn-dark btn-sm" onclick="addNewTask()">+ Add Milestone</button>
+          </div>
+          <div style="border:1px solid var(--border); border-radius:10px;">
+            ${tasksHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPortalTab(deal) {
+      const { optionEndDt, closingDt } = computeDeadlines(deal);
+      const completedTasks = deal.tasks.filter(t => t.done).length;
+      const pct = deal.tasks.length ? Math.round((completedTasks / deal.tasks.length) * 100) : 100;
+
+      const summaryText = `Transaction Update for ${deal.clients} — ${deal.address}
+• Status: ${deal.stage}
+• Option Period Ends: ${formatDate(optionEndDt)} at 5:00 PM
+• Target Closing: ${formatDate(closingDt)}
+• Title Company: ${deal.titleCompany}
+• Checklist Progress: ${completedTasks}/${deal.tasks.length} milestones complete (${pct}%)`;
+
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:16px; font-weight:800;">Client Live Portal Preview — ${deal.clients}</h2>
+              <div style="font-size:12.5px; color:var(--text-muted);">Ready-to-share milestone summary for buyer/seller updates.</div>
+            </div>
+            <button class="btn btn-amber" onclick="copyPortalSummary()">📋 Copy Client Update</button>
+          </div>
+
+          <div class="kpi-box ok" style="margin-bottom:12px;">
+            <div class="kpi-label">Transaction Progress</div>
+            <div class="kpi-val">${pct}% Complete (${completedTasks} of ${deal.tasks.length} steps)</div>
+            <div class="kpi-sub">Title Contact: ${deal.titleCompany}</div>
+          </div>
+
+          <textarea id="portal-summary-text" rows="7" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:13px;">${summaryText}</textarea>
+        </div>
+      `;
+    }
+
+    function renderPostClosingTab(deal) {
+      return `
+        <div class="card">
+          <h2 style="font-size:16px; font-weight:800; margin-bottom:12px;">Post-Closing & Sphere Nurture Plan</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Closing Gift & Delivery Status</label>
+              <input type="text" value="${deal.nurture.closingGift}" onchange="updateNurture('closingGift', this.value)" />
+            </div>
+            <div class="form-group">
+              <label>Homestead Exemption Reminder</label>
+              <input type="text" value="${deal.nurture.homesteadReminder}" onchange="updateNurture('homesteadReminder', this.value)" />
+            </div>
+            <div class="form-group">
+              <label>Home Anniversary Date</label>
+              <input type="text" value="${deal.nurture.anniversaryDate}" onchange="updateNurture('anniversaryDate', this.value)" />
+            </div>
+            <div class="form-group">
+              <label>Client Phone</label>
+              <input type="text" value="${deal.phone}" onchange="updateDealField('phone', this.value)" />
+            </div>
+            <div class="form-group full">
+              <label>Sphere & Referral Notes</label>
+              <textarea rows="3" onchange="updateNurture('notes', this.value)">${deal.nurture.notes}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function isFlagFixed(deal, flagId) {
+      const f = deal.flags.find(item => item.id === flagId);
+      return f ? !!f.fixed : false;
+    }
+
+    function toggleFlagFixed(flagId) {
+      const deal = getSelectedDeal();
+      const flag = deal.flags.find(f => f.id === flagId);
+      if (!flag) return;
+      flag.fixed = !flag.fixed;
+      saveState();
+      renderAll();
+      showToast(flag.fixed ? "Flag marked fixed & alert count updated" : "Flag reopened");
+    }
+
+    function jumpToDocPage(pg) {
+      const deal = getSelectedDeal();
+      deal.activeDocTab = pg;
+      saveState();
+      renderMainPane();
+    }
+
+    function switchSubTab(tab) {
+      const deal = getSelectedDeal();
+      deal.activeSubTab = tab;
+      saveState();
+      renderMainPane();
+    }
+
+    function updateSurveyDays(val) {
+      const deal = getSelectedDeal();
+      deal.surveyDays = val;
+      if (val) {
+        const f2 = deal.flags.find(f => f.id === "f2");
+        if (f2) f2.fixed = true;
+      }
+      saveState();
+      renderAll();
+      showToast("Survey delivery days saved");
+    }
+
+    function toggleWaterNotice(checked) {
+      const deal = getSelectedDeal();
+      deal.waterNoticeChecked = checked;
+      if (checked) {
+        const f3 = deal.flags.find(f => f.id === "f3");
+        if (f3) f3.fixed = true;
+      }
+      saveState();
+      renderAll();
+      showToast(checked ? "TREC 61-0 Water Notice checked" : "TREC 61-0 unchecked");
+    }
+
+    function toggleBackupAddendum() {
+      const deal = getSelectedDeal();
+      deal.backupEnabled = !deal.backupEnabled;
+      saveState();
+      renderMainPane();
+      showToast(deal.backupEnabled ? "TREC 11-9 Back-Up Addendum enabled" : "Back-Up Addendum disabled");
+    }
+
+    function verifyDoc(idx) {
+      const deal = getSelectedDeal();
+      deal.docs[idx].status = "Verified";
+      saveState();
+      renderMainPane();
+      showToast("Document marked Verified");
+    }
+
+    function toggleTask(idx) {
+      const deal = getSelectedDeal();
+      deal.tasks[idx].done = !deal.tasks[idx].done;
+      saveState();
+      renderMainPane();
+    }
+
+    function addNewTask() {
+      const text = prompt("Enter milestone description:");
+      if (!text) return;
+      const due = prompt("Due date (e.g. Dec 22, 2026):", "Dec 22, 2026") || "TBD";
+      const deal = getSelectedDeal();
+      deal.tasks.push({ id: "t-" + Date.now(), text, due, done: false });
+      saveState();
+      renderMainPane();
+      showToast("Milestone added");
+    }
+
+    function updateNurture(key, val) {
+      const deal = getSelectedDeal();
+      deal.nurture[key] = val;
+      saveState();
+      showToast("Post-closing record saved");
+    }
+
+    function updateDealField(key, val) {
+      const deal = getSelectedDeal();
+      deal[key] = val;
+      saveState();
+      renderSidebar();
+      showToast("Client contact updated");
+    }
+
+    function toggleOptionPaid() {
+      const deal = getSelectedDeal();
+      deal.optionPaid = !deal.optionPaid;
+      saveState();
+      renderAll();
+      showToast(deal.optionPaid ? "Option fee marked Paid ✓" : "Option fee marked Unpaid");
+    }
+
+    function emailCoOp() {
+      const deal = getSelectedDeal();
+      const { optionEndDt } = computeDeadlines(deal);
+      const subject = encodeURIComponent(`Contract Update & Option Deadline — ${deal.address}`);
+      const body = encodeURIComponent(
+        `Hi,
+
+Please confirm receipt regarding ${deal.address} (${deal.clients}).
+` +
+        `Our Option Period runs through ${formatDate(optionEndDt)} at 5:00 PM.
+
+Thank you,
+Transaction Coordinator`
+      );
+      window.open(`mailto:${deal.coopEmail}?subject=${subject}&body=${body}`, "_blank");
+    }
+
+    function copySmsText() {
+      const deal = getSelectedDeal();
+      const { optionEndDt } = computeDeadlines(deal);
+      const text = `The Addendum Whisperer Reminder: Option Period on ${deal.address} expires ${formatDate(optionEndDt)} at 5:00 PM. Please confirm any repair requests or notices before 4:30 PM.`;
+      navigator.clipboard?.writeText(text);
+      showToast("SMS reminder text copied to clipboard");
+    }
+
+    function copyPortalSummary() {
+      const text = document.getElementById("portal-summary-text").value;
+      navigator.clipboard?.writeText(text);
+      showToast("Client update copied to clipboard");
+    }
+
+    function snoozeSms() {
+      const deal = getSelectedDeal();
+      const future = new Date(Date.now() + 30 * 60000);
+      deal.snoozedUntil = future.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      saveState();
+      renderSmsWidget();
+      showToast("SMS alert snoozed for 30 minutes");
+    }
+
+    function openAmendModal() {
+      const deal = getSelectedDeal();
+      document.getElementById("edit-address").value = deal.address;
+      document.getElementById("edit-clients").value = deal.clients;
+      document.getElementById("edit-title").value = deal.titleCompany;
+      document.getElementById("edit-price").value = deal.price;
+      document.getElementById("edit-stage").value = deal.stage;
+      document.getElementById("edit-executed").value = deal.executedDate;
+      document.getElementById("edit-option-days").value = deal.optionDays;
+      document.getElementById("edit-closing").value = deal.closingDate;
+      document.getElementById("edit-coop-email").value = deal.coopEmail;
+      document.getElementById("modal-amend").classList.add("open");
+    }
+
+    function saveAmendedDeal() {
+      const deal = getSelectedDeal();
+      deal.address = document.getElementById("edit-address").value.trim() || deal.address;
+      deal.clients = document.getElementById("edit-clients").value.trim() || deal.clients;
+      deal.titleCompany = document.getElementById("edit-title").value.trim() || deal.titleCompany;
+      deal.price = Number(document.getElementById("edit-price").value) || deal.price;
+      deal.stage = document.getElementById("edit-stage").value;
+      deal.executedDate = document.getElementById("edit-executed").value || deal.executedDate;
+      deal.optionDays = Number(document.getElementById("edit-option-days").value);
+      deal.closingDate = document.getElementById("edit-closing").value || deal.closingDate;
+      deal.coopEmail = document.getElementById("edit-coop-email").value.trim() || deal.coopEmail;
+      deal.snoozedUntil = null;
+      saveState();
+      closeModal("modal-amend");
+      renderAll();
+      showToast("Contract dates & financials recalculated");
+    }
+
+    function openNewContractModal() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const closeDt = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+      document.getElementById("new-executed").value = todayIso;
+      document.getElementById("new-closing").value = closeDt;
+      document.getElementById("modal-new").classList.add("open");
+    }
+
+    function createNewDeal() {
+      const address = document.getElementById("new-address").value.trim();
+      const clients = document.getElementById("new-clients").value.trim();
+      if (!address || !clients) {
+        showToast("Enter both property address and client name");
+        return;
+      }
+      const newDeal = {
+        id: "deal-" + Date.now(),
+        address,
+        clients,
+        phone: "(806) 555-0100",
+        coopEmail: "coop@lubbockhomes.example.com",
+        repType: "BUYER REPRESENTATION",
+        financing: "Conventional Third-Party Financing",
+        titleCompany: document.getElementById("new-title").value.trim() || "West Texas Title",
+        price: Number(document.getElementById("new-price").value) || 350000,
+        executedDate: document.getElementById("new-executed").value,
+        optionDays: Number(document.getElementById("new-option-days").value) || 7,
+        closingDate: document.getElementById("new-closing").value,
+        stage: "Active - Option Period",
+        optionPaid: false,
+        snoozedUntil: null,
+        backupEnabled: false,
+        surveyDays: "",
+        waterNoticeChecked: false,
+        activeDocTab: "pg1",
+        activeSubTab: "audit",
+        flags: [
+          {
+            id: "f-" + Date.now(),
+            page: "pg4",
+            pageLabel: "Page 4",
+            title: "Verify TREC 55-1 Seller's Disclosure & Survey Delivery Days",
+            desc: "New contract intake: confirm Seller's Disclosure signature and Paragraph 6.C(1) days.",
+            fixed: false
+          }
+        ],
+        tasks: [
+          { id: "t-" + Date.now(), text: "Deliver Earnest Money & Option Fee", due: "Within 3 Days", done: false }
+        ],
+        docs: [
+          { name: "TREC_20-19_Executed_Contract.pdf", age: "Just now", status: "Needs Review" }
+        ],
+        nurture: {
+          closingGift: "TBD",
+          homesteadReminder: "Next Jan 15",
+          anniversaryDate: "1 Year Post-Close",
+          notes: ""
+        }
+      };
+      state.deals.unshift(newDeal);
+      state.selectedDealId = newDeal.id;
+      saveState();
+      closeModal("modal-new");
+      renderAll();
+      showToast("New contract file created & saved");
+    }
+
+    function openAlertsModal() {
+      const body = document.getElementById("alerts-modal-body");
+      const items = [];
+      state.deals.forEach(d => {
+        d.flags.filter(f => !f.fixed).forEach(f => {
+          items.push({ deal: d, flag: f });
+        });
+      });
+
+      if (items.length === 0) {
+        body.innerHTML = `<p style="font-size:13.5px; color:var(--text-muted);">All compliance flags across all files are resolved!</p>`;
+      } else {
+        body.innerHTML = items.map(item => `
+          <div class="flag-item">
+            <div class="flag-top">
+              <div>
+                <div style="font-size:11px; font-weight:700; color:var(--accent-blue);">${item.deal.address}</div>
+                <div class="flag-title">${item.flag.title}</div>
+              </div>
+              <button class="btn btn-sm btn-dark" onclick="goToDealFlag('${item.deal.id}', '${item.flag.page}')">Inspect</button>
+            </div>
+            <div class="flag-desc">${item.flag.desc}</div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("modal-alerts").classList.add("open");
+    }
+
+    function goToDealFlag(dealId, page) {
+      state.selectedDealId = dealId;
+      const deal = getSelectedDeal();
+      deal.activeSubTab = "audit";
+      deal.activeDocTab = page;
+      saveState();
+      closeModal("modal-alerts");
+      renderAll();
+    }
+
+    function openForecastModal() {
+      const body = document.getElementById("forecast-modal-body");
+      const rows = state.deals.map(d => {
+        const gci = Math.round(d.price * 0.03);
+        const net = Math.max(0, Math.round(gci * 0.85 - 350));
+        return `
+          <tr>
+            <td><strong>${d.address.split(",")[0]}</strong><br><small style="color:var(--text-muted)">${d.stage}</small></td>
+            <td>${formatDate(parseLocalDate(d.closingDate))}</td>
+            <td>${currency(gci)}</td>
+            <td><strong>${currency(net)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Property</th><th>Closing</th><th>Est. GCI</th><th>Est. Net</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+      document.getElementById("modal-forecast").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function toggleLeftHand() {
+      state.leftHand = !state.leftHand;
+      saveState();
+      applyLayoutModes();
+    }
+
+    function togglePhoneView() {
+      state.phoneView = !state.phoneView;
+      saveState();
+      applyLayoutModes();
+    }
+
+    function applyLayoutModes() {
+      document.body.classList.toggle("left-handed", !!state.leftHand);
+      document.body.classList.toggle("phone-mode", !!state.phoneView);
+      document.getElementById("btn-lefthand").classList.toggle("active-pill", !!state.leftHand);
+      document.getElementById("btn-phone").classList.toggle("active-pill", !!state.phoneView);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `the_addendum_whisperer_crm_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON backup downloaded");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.deals)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast("Backup restored successfully");
+          } else {
+            showToast("Invalid backup file format");
+          }
+        } catch (err) {
+          showToast("Could not parse JSON backup");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      if (!confirm("Reset all transactions back to the original Lubbock demo files?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      saveState();
+      renderAll();
+      showToast("Demo data restored");
+    }
+
+    function renderAll() {
+      applyLayoutModes();
+      updateFinancialHeader();
+      renderSidebar();
+      renderMainPane();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
